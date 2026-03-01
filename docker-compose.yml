@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: netstitch_web
+    ports:
+      - "5000:5000"
+    volumes:
+      - .:/app
+    environment:
+      - FLASK_APP=app.py
+      - FLASK_ENV=production
+      - ENV=production
+      - REDIS_HOST=redis
+      - REDIS_URL=redis://redis:6379/0
+      # Change this in production
+      - SECRET_KEY=your_super_secret_jwt_key_here
+    depends_on:
+      - redis
+    restart: always
+
+  celery:
+    build: .
+    container_name: netstitch_celery
+    command: celery -A tasks.celery_app worker --loglevel=info
+    volumes:
+      - .:/app
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_URL=redis://redis:6379/0
+      - PYTHONPATH=/app
+    depends_on:
+      - redis
+    restart: always
+
+  redis:
+    image: redis:7-alpine
+    container_name: netstitch_redis
+    ports:
+      - "6379:6379"
+    restart: always

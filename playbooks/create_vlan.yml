@@ -1,0 +1,22 @@
+---
+- name: Ciscoda Idempotent VLAN yaratish (Avtomatik Declarative usul)
+  # Limitni faqat bitta switchga o'rnatamiz (target_ip tashqaridan keladi)
+  hosts: "{{ target_ip | default('all') }}"
+  # Bu yerda fact yig'ish shart emas, chunki switch tarmog'ida fact olish sekin ishlaydi.
+  gather_facts: no
+  
+  tasks:
+    - name: Ensure VLAN {{ vlan_id }} exists with name {{ vlan_name }}
+      cisco.ios.ios_vlans:
+        # State: merged — borlarini tegmaslik, ustiga qo'shish yoki o'zgartirish degani.
+        # Bu IDEMPOTENT usul. Agar vlan_name o'zgargan bo'lsa, o'zgartiradi; bo'lmasa tegmaydi.
+        state: merged
+        config:
+          - vlan_id: "{{ vlan_id }}"
+            name: "{{ vlan_name }}"
+            state: active
+      
+      # Agar tarmoqda ulanish xatosi bersa, playbook kutib qolmasligi uchun maxsus timeout
+      # (GNS3 dagi emulatorlar ba'zan sekinroq ishlashi mumkin deb 30s)
+      vars:
+        ansible_command_timeout: 30

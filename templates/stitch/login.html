@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Network Automation Login Screen</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1152d4",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#0B101B",
+                        "slate-card": "#1e293b",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                    backgroundImage: {
+                        'network-pattern': "radial-gradient(circle at 15% 50%, rgba(17, 82, 212, 0.15) 0%, transparent 25%), radial-gradient(circle at 85% 30%, rgba(56, 189, 248, 0.1) 0%, transparent 25%)",
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        /* Custom glassmorphism utilities not fully covered by standard Tailwind config */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.4);
+            /* Dark slate with opacity */
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Subtle grid background for the "network" feel */
+        .bg-grid {
+            background-size: 40px 40px;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        }
+    </style>
+</head>
+
+<body
+    class="font-display bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen flex flex-col overflow-hidden">
+    <div
+        class="relative flex min-h-screen w-full flex-col justify-center items-center overflow-hidden bg-background-dark bg-grid">
+        <!-- Abstract background glows -->
+        <div class="absolute inset-0 z-0 bg-network-pattern pointer-events-none"
+            data-alt="Abstract glowing network nodes background"></div>
+        <div
+            class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 rounded-full blur-[120px] pointer-events-none">
+        </div>
+        <div
+            class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-cyan-500/10 rounded-full blur-[120px] pointer-events-none">
+        </div>
+        <div class="relative z-10 w-full max-w-md px-4">
+            <!-- Glass Card -->
+            <div class="glass-panel w-full rounded-2xl overflow-hidden p-8 sm:p-10 flex flex-col items-center">
+                <!-- Icon / Logo Area -->
+                <div
+                    class="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-primary/20 text-primary ring-1 ring-primary/30 shadow-[0_0_15px_rgba(17,82,212,0.3)]">
+                    <span class="material-symbols-outlined text-4xl">hub</span>
+                </div>
+                <div class="flex flex-col items-center mb-8 text-center">
+                    <h2 class="text-white text-3xl font-bold tracking-tight mb-2">Network Login</h2>
+                    <p class="text-slate-400 text-sm font-normal">Authentication required for secure access</p>
+                </div>
+                <form id="login-form" class="w-full flex flex-col gap-5">
+                    <div class="flex flex-col gap-2">
+                        <label class="text-slate-300 text-sm font-medium ml-1">Username</label>
+                        <div class="relative group">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <span
+                                    class="material-symbols-outlined text-slate-500 group-focus-within:text-primary transition-colors">person</span>
+                            </div>
+                            <input id="username"
+                                class="form-input w-full rounded-lg bg-slate-900/50 border border-slate-700/50 text-white placeholder-slate-500 focus:border-primary focus:ring-1 focus:ring-primary pl-10 pr-4 py-3 text-base transition-all duration-200 hover:border-slate-600"
+                                placeholder="Enter your username" type="text" required />
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <div class="flex justify-between items-center ml-1">
+                            <label class="text-slate-300 text-sm font-medium">Password</label>
+                            <a class="text-xs text-primary hover:text-primary/80 transition-colors" href="#">Forgot
+                                password?</a>
+                        </div>
+                        <div class="relative group">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <span
+                                    class="material-symbols-outlined text-slate-500 group-focus-within:text-primary transition-colors">lock</span>
+                            </div>
+                            <input id="password"
+                                class="form-input w-full rounded-lg bg-slate-900/50 border border-slate-700/50 text-white placeholder-slate-500 focus:border-primary focus:ring-1 focus:ring-primary pl-10 pr-10 py-3 text-base transition-all duration-200 hover:border-slate-600"
+                                placeholder="Enter your password" type="password" required />
+                            <button
+                                class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-300 transition-colors cursor-pointer focus:outline-none"
+                                type="button">
+                                <span class="material-symbols-outlined text-xl">visibility</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <button id="login-btn"
+                            class="group relative w-full flex justify-center py-3 px-4 border border-transparent rounded-lg text-white bg-gradient-to-r from-primary to-cyan-600 hover:from-primary/90 hover:to-cyan-600/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary shadow-lg shadow-primary/25 transition-all duration-200 transform active:scale-[0.98]"
+                            type="submit">
+                            <span class="absolute left-0 inset-y-0 flex items-center pl-3">
+                                <span
+                                    class="material-symbols-outlined text-cyan-200 group-hover:text-white transition-colors">login</span>
+                            </span>
+                            <span class="font-bold text-base tracking-wide">Login to Network</span>
+                        </button>
+                    </div>
+                    <div class="mt-4 flex items-center justify-center gap-2 text-xs text-slate-500">
+                        <span class="material-symbols-outlined text-sm">encrypted</span>
+                        <span>256-bit SSL Encrypted Connection</span>
+                    </div>
+                </form>
+            </div>
+            <div class="mt-8 text-center">
+                <p class="text-slate-500 text-xs">© 2023 Enterprise Network Systems. All rights reserved.</p>
+            </div>
+        </div>
+    </div>
+    </div>
+    <script>
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('login-btn');
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="font-bold text-base tracking-wide">Authenticating...</span>';
+
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: document.getElementById('username').value,
+                        password: document.getElementById('password').value
+                    })
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error);
+
+                window.location.href = '/dashboard';
+            } catch (error) {
+                alert("Xatolik: " + error.message);
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        });
+    </script>
+</body>
+
+</html>

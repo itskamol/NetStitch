@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>{% block title %}Enterprise Network Automation{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#1152d4",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#0f172a",
+                        "surface-dark": "#1e293b",
+                        "surface-border": "#334155",
+                    },
+                    fontFamily: {
+                        display: ["Space Grotesk", "sans-serif"],
+                        mono: ["ui-monospace", "SFMono-Regular", "Menlo", "Monaco", "Consolas", "Liberation Mono", "Courier New", "monospace"],
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .glass-panel {
+                @apply bg-white/5 backdrop-blur-md border border-white/10 shadow-xl;
+            }
+            .glass-header {
+                @apply bg-slate-900/80 backdrop-blur-sm border-b border-white/5;
+            }
+        }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body class="bg-background-dark font-display text-slate-100 antialiased overflow-hidden">
+<div class="flex h-screen w-full overflow-hidden">
+    <!-- Base Sidebar Shared Across Pages -->
+    <aside class="flex w-64 flex-col justify-between border-r border-white/10 bg-slate-900/90 backdrop-blur-xl p-4 z-20 shrink-0 h-full overflow-y-auto">
+        <div class="flex flex-col gap-6">
+            <div class="flex items-center gap-3 px-2">
+                <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 shadow-lg shadow-blue-900/50 text-white">
+                    <span class="material-symbols-outlined">hub</span>
+                </div>
+                <div class="flex flex-col">
+                    <h1 class="text-lg font-bold leading-none text-white tracking-wide">NetAuto</h1>
+                    <p class="text-[10px] font-medium text-slate-400 uppercase tracking-widest">Observability</p>
+                </div>
+            </div>
+            
+            <nav class="flex flex-col gap-1 mt-2">
+                <a class="flex items-center gap-3 rounded-md px-3 py-2 transition-all group {% if active_page == 'dashboard' %}bg-blue-600/20 border border-blue-500/20 text-blue-100 hover:bg-blue-600/30{% else %}text-slate-400 hover:bg-white/5 hover:text-white{% endif %}" href="/dashboard">
+                    <span class="material-symbols-outlined text-[20px]">dashboard</span>
+                    <span class="text-sm font-medium">Dashboard</span>
+                </a>
+                <a class="flex items-center gap-3 rounded-md px-3 py-2 transition-all group {% if active_page == 'management' %}bg-blue-600/20 border border-blue-500/20 text-blue-100 hover:bg-blue-600/30{% else %}text-slate-400 hover:bg-white/5 hover:text-white{% endif %}" href="/management">
+                    <span class="material-symbols-outlined text-[20px]">lan</span>
+                    <span class="text-sm font-medium">VLAN Management</span>
+                </a>
+                <a class="flex items-center gap-3 rounded-md px-3 py-2 text-slate-400 transition-colors hover:bg-white/5 hover:text-white" href="#">
+                    <span class="material-symbols-outlined text-[20px]">settings</span>
+                    <span class="text-sm font-medium">Settings</span>
+                </a>
+            </nav>
+        </div>
+        
+        <div class="flex flex-col gap-4 border-t border-white/10 pt-4">
+            <a href="/management" class="flex w-full items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-blue-900/20 transition-transform active:scale-95 hover:bg-blue-500">
+                <span class="material-symbols-outlined text-[18px]">add</span>
+                <span>New VLAN</span>
+            </a>
+            <div class="flex flex-col gap-1">
+                <div class="flex items-center gap-3 rounded-lg px-3 py-2 transition-colors hover:bg-white/5">
+                    <div class="h-8 w-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-xs ring-2 ring-slate-700">
+                        {{ user.username[:2].upper() }}
+                    </div>
+                    <div class="flex flex-1 flex-col overflow-hidden">
+                        <span class="text-sm font-medium text-white truncate">{{ user.username }}</span>
+                        <span class="text-[10px] text-slate-400 uppercase tracking-wider truncate">{{ user.role }}</span>
+                    </div>
+                </div>
+                <a class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-slate-400 transition-colors hover:bg-red-500/10 hover:text-red-400" href="/logout">
+                    <span class="material-symbols-outlined text-[18px]">logout</span>
+                    <span class="text-sm font-medium">Logout</span>
+                </a>
+            </div>
+        </div>
+    </aside>
+    
+    <!-- Main Content Block -->
+    <main class="flex flex-1 flex-col overflow-hidden relative {% block main_class %}bg-slate-950{% endblock %}">
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

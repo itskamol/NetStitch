@@ -1,0 +1,406 @@
+{% extends "stitch/base.html" %}
+{% set active_page = "management" %}
+
+{% block content %}
+<div class="flex-1 flex flex-col h-full overflow-hidden relative">
+        <!-- Header / Breadcrumbs -->
+        <header
+            class="flex-none px-8 py-6 border-b border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-background-dark/50 backdrop-blur-md z-10">
+            <div class="max-w-[1200px] mx-auto w-full">
+                <div class="flex flex-col gap-2">
+                    <h1 class="text-3xl font-bold text-slate-900 dark:text-white tracking-tight">VLAN Management</h1>
+                    <p class="text-slate-500 dark:text-[#92a4c9] text-base">Configure and deploy VLANs across network
+                        infrastructure</p>
+                </div>
+            </div>
+        </header>
+        <!-- Scrollable Content Area -->
+        <div class="flex-1 overflow-y-auto p-8">
+            <div class="max-w-[1200px] mx-auto flex flex-col gap-8 pb-20">
+                <!-- Control Center Card -->
+                <section
+                    class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#151b2b] shadow-sm overflow-hidden">
+                    <div
+                        class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-primary">tune</span>
+                            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Control Center</h2>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span
+                                class="inline-flex items-center rounded-full bg-green-100 dark:bg-green-900/30 px-2.5 py-0.5 text-xs font-medium text-green-800 dark:text-green-400">
+                                <span class="w-1.5 h-1.5 rounded-full bg-green-500 mr-1.5"></span>
+                                Agent Active
+                            </span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <form id="vlan-form" class="grid grid-cols-1 md:grid-cols-12 gap-6 items-end">
+                            <div class="md:col-span-4">
+                                <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Target
+                                    Switch IP Address</label>
+                                <div class="relative">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <span class="material-symbols-outlined text-slate-400 text-[20px]">router</span>
+                                    </div>
+                                    <input id="target_ip" required
+                                        class="block w-full pl-10 rounded-lg border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#192233] text-slate-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-primary sm:text-sm h-12 font-mono"
+                                        placeholder="192.168.1.1" type="text" />
+                                    <!-- Ping Indicator Element -->
+                                    <div id="ping-indicator-container" class="absolute -bottom-6 left-1 flex items-center gap-1.5 opacity-0 transition-opacity">
+                                        <div class="relative flex h-2 w-2 mt-[1px]">
+                                            <span id="ping-indicator-dot" class="relative inline-flex rounded-full h-2 w-2 bg-slate-500"></span>
+                                        </div>
+                                        <span id="ping-indicator-text" class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Kutilyapti...</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="md:col-span-3">
+                                <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">VLAN
+                                    ID</label>
+                                <div class="relative">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <span class="material-symbols-outlined text-slate-400 text-[20px]">tag</span>
+                                    </div>
+                                    <input id="vlan_id" required min="1" max="4094"
+                                        class="block w-full pl-10 rounded-lg border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#192233] text-slate-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-primary sm:text-sm h-12 font-mono"
+                                        placeholder="10-4094" type="number" />
+                                </div>
+                            </div>
+                            <div class="md:col-span-3">
+                                <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">VLAN
+                                    Name</label>
+                                <div class="relative">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <span class="material-symbols-outlined text-slate-400 text-[20px]">label</span>
+                                    </div>
+                                    <input id="vlan_name" required pattern="^[a-zA-Z0-9_-]+$"
+                                        title="Only letters, numbers, dashes and underscores."
+                                        class="block w-full pl-10 rounded-lg border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#192233] text-slate-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-primary sm:text-sm h-12"
+                                        placeholder="e.g., Engineering_Voice" type="text" />
+                                </div>
+                            </div>
+                            <div class="md:col-span-2">
+                                <button id="submit-btn" type="submit"
+                                    class="w-full h-12 bg-gradient-to-r from-primary to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-bold rounded-lg shadow-lg shadow-blue-900/20 transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2">
+                                    <span class="material-symbols-outlined">add_circle</span>
+                                    CREATE VLAN
+                                </button>
+                            </div>
+                        </form>
+                        <div class="mt-6 flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+                            <span class="flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[16px]">info</span>
+                                Changes are applied immediately to running-config.
+                            </span>
+                            <span class="flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[16px]">history</span>
+                                Last update: 2 mins ago
+                            </span>
+                        </div>
+                    </div>
+                </section>
+                <!-- Engineering Console -->
+                <section id="terminal-section"
+                    class="flex flex-col grow min-h-[400px] rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#151b2b] shadow-sm transition-all overflow-hidden z-20">
+                    <div
+                        class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-[#1a2133]">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-slate-600 dark:text-slate-300">terminal</span>
+                            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Engineering Console</h2>
+                        </div>
+                        <div class="flex gap-2">
+                            <button id="refresh-terminal-btn" type="button"
+                                class="p-1.5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">refresh</span>
+                            </button>
+                            <button id="download-terminal-btn" type="button"
+                                class="p-1.5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">download</span>
+                            </button>
+                            <button id="expand-terminal-btn" type="button"
+                                class="p-1.5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">open_in_full</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex-1 p-0 bg-[#0f141f] font-mono text-sm overflow-hidden relative">
+                        <!-- Terminal content -->
+                        <div id="terminal-body" class="p-6 h-full overflow-y-auto text-green-400 whitespace-pre-wrap">
+                            <div class="flex flex-col gap-1">
+                                <p class="text-slate-500">System Ready. Awaiting execution commands...</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Status Bar -->
+                    <div
+                        class="bg-[#1a2133] px-4 py-2 border-t border-slate-800 flex justify-between items-center text-xs font-mono">
+                        <div class="flex gap-4 text-slate-400">
+                            <span>STATUS: <span id="term-status" class="text-slate-500">IDLE</span></span>
+                            <span>LATENCY: <span id="term-latency" class="text-slate-500">-</span></span>
+                            <span>PROTOCOL: <span class="text-white">SSHv2</span></span>
+                        </div>
+                        <div class="flex gap-2 text-slate-500">
+                            <span>Ansible 2.14.1</span>
+                        </div>
+                    </div>
+                </section>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        const form = document.getElementById('vlan-form');
+        const submitBtn = document.getElementById('submit-btn');
+        const terminalBody = document.getElementById('terminal-body');
+        const originalBtnContent = submitBtn.innerHTML;
+
+        // UI: Visual Ping Indicator Logic
+        let pingTimeout;
+        const targetIpInput = document.getElementById('target_ip');
+        const pingContainer = document.getElementById('ping-indicator-container');
+        const pingDot = document.getElementById('ping-indicator-dot');
+        const pingText = document.getElementById('ping-indicator-text');
+
+        function setPingStatus(status) {
+            pingContainer.classList.remove('opacity-0');
+            if (status === 'checking') {
+                pingDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-yellow-400 animate-pulse';
+                pingText.className = 'text-[10px] font-bold uppercase tracking-wider text-yellow-500';
+                pingText.textContent = 'Qidirilmoqda...';
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else if (status === 'online') {
+                pingDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-emerald-500';
+                pingText.className = 'text-[10px] font-bold uppercase tracking-wider text-emerald-500';
+                pingText.textContent = 'Aloqa mavjud';
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            } else if (status === 'offline') {
+                pingDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-red-500';
+                pingText.className = 'text-[10px] font-bold uppercase tracking-wider text-red-500';
+                pingText.textContent = 'Ulanish yo\'q';
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                pingContainer.classList.add('opacity-0');
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        async function checkIpPing() {
+            const ip = targetIpInput.value.trim();
+            if (!ip) {
+                setPingStatus('none');
+                return;
+            }
+            // Basic regex to avoid hitting server for malformed IPs
+            const ipRegex = /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
+            if (!ipRegex.test(ip)) {
+                setPingStatus('none');
+                return;
+            }
+
+            setPingStatus('checking');
+            try {
+                const response = await fetch(`/api/ping?target_ip=${ip}`);
+                const data = await response.json();
+                
+                if (data.status === 'online') {
+                    setPingStatus('online');
+                } else {
+                    setPingStatus('offline');
+                }
+            } catch (e) {
+                setPingStatus('offline');
+            }
+        }
+
+        targetIpInput.addEventListener('input', () => {
+            clearTimeout(pingTimeout);
+            pingTimeout = setTimeout(checkIpPing, 600);
+        });
+
+
+        function appendToTerminal(message, type = "info") {
+            const p = document.createElement('div');
+            p.className = 'mb-1 leading-relaxed text-sm';
+            if (type === 'error') p.className += ' text-red-500 font-bold';
+            else if (type === 'success') p.className += ' text-emerald-400 font-bold';
+            else if (type === 'warning') p.className += ' text-yellow-400 font-bold';
+            else p.className += ' text-slate-300';
+
+            const timestamp = new Date().toISOString().slice(11, 19);
+            p.textContent = `[${timestamp}] ` + message;
+            terminalBody.appendChild(p);
+            terminalBody.scrollTop = terminalBody.scrollHeight;
+        }
+
+        // UX: Elegant error toaster logic
+        function showToaster(message, type = 'error') {
+            const toaster = document.createElement('div');
+            toaster.className = `fixed top-6 right-6 px-4 py-3 rounded-md shadow-lg border z-50 flex items-center gap-3 transform transition-all duration-300 translate-x-0 opacity-100 ${
+                type === 'error' ? 'bg-slate-900 border-red-500/50 text-red-500' : 'bg-slate-900 border-emerald-500/50 text-emerald-400'
+            }`;
+            toaster.innerHTML = `
+                <span class="material-symbols-outlined">${type === 'error' ? 'error' : 'check_circle'}</span>
+                <span class="text-sm font-medium">${message}</span>
+            `;
+            document.body.appendChild(toaster);
+            setTimeout(() => {
+                toaster.classList.add('translate-x-full', 'opacity-0');
+                setTimeout(() => toaster.remove(), 300);
+            }, 5000);
+        }
+
+        async function pollExecutionTask(taskId) {
+            try {
+                const response = await fetch(`/api/task-status/${taskId}`);
+                const data = await response.json();
+
+                if (data.state === 'SUCCESS') {
+                    document.getElementById('term-status').textContent = 'COMPLETED';
+                    document.getElementById('term-status').className = 'text-emerald-400';
+                    document.getElementById('term-latency').textContent = '12ms';
+                    document.getElementById('term-latency').className = 'text-white';
+                    
+                    appendToTerminal(`\n\n=== TASK COMPLETED ===\n\n${data.result.data || 'Muvaffaqiyatli!'}`, 'success');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnContent;
+                    submitBtn.classList.remove('opacity-50');
+                    localStorage.removeItem('active_vlan_task');
+                } else if (data.state === 'FAILURE') {
+                    document.getElementById('term-status').textContent = 'FAILED';
+                    document.getElementById('term-status').className = 'text-red-500';
+                    document.getElementById('term-latency').textContent = 'ERR';
+                    document.getElementById('term-latency').className = 'text-red-500';
+                    
+                    appendToTerminal(`\n\n=== TASK FAILED ===\n\n${data.error || 'Xatolik! Playbook quladi.'}`, 'error');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnContent;
+                    submitBtn.classList.remove('opacity-50');
+                    localStorage.removeItem('active_vlan_task');
+                } else {
+                    setTimeout(() => pollExecutionTask(taskId), 2000);
+                }
+            } catch (e) {
+                appendToTerminal(`\n[Tarmoq/So'rov xatosi]: ${e.message}`, 'error');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnContent;
+                submitBtn.classList.remove('opacity-50');
+            }
+        }
+
+        // Terminal Action Buttons Logic
+        document.getElementById('refresh-terminal-btn').addEventListener('click', () => {
+            terminalBody.innerHTML = '<div class="flex flex-col gap-1"><p class="text-slate-500">System Ready. Awaiting execution commands...</p></div>';
+            document.getElementById('term-status').textContent = 'IDLE';
+            document.getElementById('term-status').className = 'text-slate-500';
+            document.getElementById('term-latency').textContent = '-';
+            document.getElementById('term-latency').className = 'text-slate-500';
+        });
+
+        document.getElementById('download-terminal-btn').addEventListener('click', () => {
+            const logText = terminalBody.innerText;
+            const blob = new Blob([logText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ansible_exec_log_${new Date().toISOString().slice(0,10)}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        document.getElementById('expand-terminal-btn').addEventListener('click', () => {
+            const section = document.getElementById('terminal-section');
+            section.classList.toggle('fixed');
+            section.classList.toggle('inset-0');
+            section.classList.toggle('z-50');
+            section.classList.toggle('m-0');
+            section.classList.toggle('rounded-none');
+        });
+
+        // UX: State Rehydration logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedIp = localStorage.getItem('current_target_ip');
+            if (savedIp) {
+                document.getElementById('target_ip').value = savedIp;
+                checkIpPing(); // Auto ping on initial load from LocalStorage
+            }
+
+            const activeTaskId = localStorage.getItem('active_vlan_task');
+            if (activeTaskId) {
+                document.getElementById('term-status').textContent = 'RECOVERING';
+                document.getElementById('term-status').className = 'text-yellow-400';
+                document.getElementById('term-latency').textContent = '...';
+                document.getElementById('term-latency').className = 'text-yellow-400 animate-pulse';
+
+                appendToTerminal(`\n[SYSTEM REHYDRATION]: Oldingi jarayon tiklanmoqda. State Memory: ${activeTaskId}...\nKutib turing...`, 'warning');
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-50');
+                submitBtn.innerHTML = '<span class="material-symbols-outlined animate-spin align-middle mr-2">autorenew</span> RECOVERING STATE...';
+                pollExecutionTask(activeTaskId);
+            }
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-50');
+            submitBtn.innerHTML = '<span class="material-symbols-outlined animate-spin align-middle mr-2">autorenew</span> EXECUTING...';
+
+            const ip = document.getElementById('target_ip').value;
+            const vid = document.getElementById('vlan_id').value;
+            const vname = document.getElementById('vlan_name').value;
+
+            localStorage.setItem('current_target_ip', ip);
+
+            document.getElementById('term-status').textContent = 'EXECUTING';
+            document.getElementById('term-status').className = 'text-yellow-400';
+            document.getElementById('term-latency').textContent = 'WAITING';
+            document.getElementById('term-latency').className = 'text-yellow-400 animate-pulse';
+
+            terminalBody.innerHTML = '';
+            appendToTerminal(`System Executing.\nInitiating deployment to [${ip}]...\nVLAN ID: ${vid}, NAME: ${vname}`, 'info');
+
+            try {
+                const payload = { target_ip: ip, vlan_id: vid, vlan_name: vname };
+
+                const response = await fetch('/api/create-vlan', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+
+                if (!response.ok) {
+                    if (response.status === 401 || response.status === 403) {
+                        appendToTerminal(`\n[Authorization Error]: ${data.error}`, 'error');
+                        showToaster(data.error || 'Authentication Failed', 'error');
+                    } else {
+                        appendToTerminal(`\n[API Validation Error]: ${data.error}`, 'error');
+                        showToaster(data.error || 'Invalid Request Data', 'error');
+                    }
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnContent;
+                    submitBtn.classList.remove('opacity-50');
+                } else if (response.status === 202) {
+                    // UX: Save state to localStorage to prevent refresh wipe
+                    localStorage.setItem('active_vlan_task', data.task_id);
+                    
+                    appendToTerminal(`\n[Validation Successful]. Async Task [${data.task_id}] triggered.\nWaiting for Celery Engine / Ansible Playbook to stream output...`, 'warning');
+                    pollExecutionTask(data.task_id);
+                }
+            } catch (e) {
+                appendToTerminal(`\n[System Runtime Error]: ${e.message}`, 'error');
+                showToaster('Critical frontend crash: ' + e.message, 'error');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnContent;
+                submitBtn.classList.remove('opacity-50');
+            }
+        });
+    </script>
+{% endblock %}
